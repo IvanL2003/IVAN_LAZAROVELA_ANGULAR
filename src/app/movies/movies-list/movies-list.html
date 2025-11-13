@@ -1,0 +1,151 @@
+<div class="movies-container">
+  
+  <!-- Encabezado -->
+  <header class="movies-header">
+    <h1>🎬 Catálogo de Películas</h1>
+    <p class="subtitle">Explora nuestra colección de {{ movies().length }} películas</p>
+  </header>
+
+  <!-- Sección de filtros -->
+  <section class="filters-section">
+    <div class="filters-header">
+      <h2>🔍 Filtros</h2>
+      <button class="filter-toggle-btn" (click)="toggleFilters()">
+        @if (showFilters()) {
+          ▲ Ocultar
+        } @else {
+          ▼ Mostrar
+        }
+      </button>
+    </div>
+
+    <!-- Directiva @if para mostrar/ocultar filtros -->
+    @if (showFilters() || true) {
+      <div class="filters-content">
+        
+        <!-- Filtro por género -->
+        <div class="filter-group">
+          <label class="filter-label">Género:</label>
+          <div class="filter-buttons">
+            <button 
+              class="filter-btn"
+              [class.active]="selectedGenre() === 'todos'"
+              (click)="filterByGenre('todos')">
+              Todos
+            </button>
+            <!-- Directiva @for para iterar sobre géneros -->
+            @for (genre of genres(); track genre) {
+              <button 
+                class="filter-btn"
+                [class.active]="selectedGenre() === genre"
+                (click)="filterByGenre(genre)">
+                {{ genre }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Filtro por puntuación -->
+        <div class="filter-group">
+          <label class="filter-label">Puntuación mínima:</label>
+          <div class="rating-filter">
+            <input 
+              type="range" 
+              min="0" 
+              max="10" 
+              step="0.5"
+              [value]="minRating()"
+              (input)="filterByRating(+$any($event.target).value)"
+              class="rating-slider">
+            <span class="rating-value">{{ minRating() }} ⭐</span>
+          </div>
+        </div>
+
+        <!-- Botón de reiniciar filtros -->
+        <div class="filter-actions">
+          <button class="reset-btn" (click)="resetFilters()">
+            🔄 Reiniciar Filtros
+          </button>
+        </div>
+      </div>
+    }
+  </section>
+
+  <!-- Contador de resultados -->
+  <div class="results-info">
+    <p>
+      Mostrando <strong>{{ filteredMovies().length }}</strong> de {{ movies().length }} películas
+    </p>
+  </div>
+
+  <!-- Grid de películas usando @for -->
+  <section class="movies-grid">
+    <!-- Directiva @for para iterar sobre películas filtradas -->
+    @for (movie of filteredMovies(); track movie.id) {
+      <article class="movie-card">
+        <!-- Imagen de la película -->
+        <div class="movie-image">
+          <img [src]="movie.imageUrl" [alt]="movie.title" loading="lazy">
+          <!-- Badge de puntuación -->
+          <div class="rating-badge">
+            {{ movie.rating }} ⭐
+          </div>
+          <!-- Badge de streaming -->
+          @if (movie.streaming) {
+            <div class="streaming-badge">
+              📺 Streaming
+            </div>
+          }
+        </div>
+
+        <!-- Contenido de la tarjeta -->
+        <div class="movie-content">
+          <h3 class="movie-title">{{ movie.title }}</h3>
+          
+          <div class="movie-meta">
+            <span class="movie-year">📅 {{ movie.year }}</span>
+            <span class="movie-duration">⏱️ {{ movie.duration }} min</span>
+          </div>
+
+          <p class="movie-director">🎬 {{ movie.director }}</p>
+
+          <!-- Géneros usando @for -->
+          <div class="movie-genres">
+            @for (genre of movie.genre; track genre) {
+              <span class="genre-tag">{{ genre }}</span>
+            }
+          </div>
+
+          <!-- Sinopsis truncada -->
+          <p class="movie-synopsis">
+            {{ movie.synopsis.substring(0, 100) }}...
+          </p>
+
+          <!-- Premios (si tiene) usando @if -->
+          @if (movie.awards && movie.awards.length > 0) {
+            <div class="movie-awards">
+              <span class="awards-icon">🏆</span>
+              <span class="awards-text">{{ movie.awards[0] }}</span>
+            </div>
+          }
+
+          <!-- Botón ver detalles -->
+          <a [routerLink]="[ movie.id]" class="details-btn">
+            Ver Detalles →
+          </a>
+        </div>
+      </article>
+    } @empty {
+      <!-- Mensaje cuando no hay resultados -->
+      <div class="no-results">
+        <div class="no-results-icon">🎬</div>
+        <h3>No se encontraron películas</h3>
+        <p>Intenta ajustar los filtros para ver más resultados</p>
+        <button class="reset-btn" (click)="resetFilters()">
+          Reiniciar Filtros
+        </button>
+      </div>
+    }
+  </section>
+
+</div>

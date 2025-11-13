@@ -1,0 +1,41 @@
+<header class="header">
+  <nav class="navbar">
+    <!-- Logo y nombre de la aplicación con interpolación -->
+    <div class="logo">
+      <a routerLink="/home" class="logo-link">
+        <span class="logo-icon">🎥</span>
+        <span class="logo-text">{{ appName }}</span>
+      </a>
+    </div>
+
+    <!-- Botón hamburguesa para móviles -->
+    <button 
+      class="menu-toggle" 
+      (click)="toggleMenu()"
+      [attr.aria-expanded]="isMenuOpen()"
+      aria-label="Toggle menu">
+      <!-- Directiva @if para cambiar el icono según el estado -->
+      @if (isMenuOpen()) {
+        <span class="icon">✕</span>
+      } @else {
+        <span class="icon">☰</span>
+      }
+    </button>
+
+    <!-- Menú de navegación usando @for para iterar los enlaces -->
+    <ul class="nav-menu" [class.active]="isMenuOpen()">
+      @for (link of navLinks; track link.path) {
+        <li class="nav-item">
+          <a 
+            [routerLink]="link.path" 
+            routerLinkActive="active"
+            class="nav-link"
+            (click)="closeMenu()">
+            <span class="nav-icon">{{ link.icon }}</span>
+            <span class="nav-label">{{ link.label }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+</header>

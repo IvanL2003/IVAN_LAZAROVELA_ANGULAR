@@ -1,0 +1,208 @@
+<div class="detail-container">
+
+  <!-- Loading spinner usando @if -->
+  @if (isLoading()) {
+    <div class="loading-spinner">
+      <div class="spinner"></div>
+      <p>Cargando película...</p>
+    </div>
+  }
+
+  <!-- Contenido principal usando @if para verificar que existe la película -->
+  @if (!isLoading() && movie()) {
+    <div class="detail-content">
+      
+      <!-- Botón de volver -->
+      <button class="back-btn" (click)="goBack()">
+        ← Volver al catálogo
+      </button>
+      <!-- <div class="hero-overlay">
+          <div class="hero-content">
+            <h1 class="movie-title">{{ movie()!.title }}</h1>
+            <div class="movie-tagline">{{ movie()!.year }} • {{ movie()!.duration }} min</div>
+          </div>
+        </div> -->
+
+      <!-- Hero section con imagen de fondo -->
+      <section class="hero-detail">
+        <div class="hero-backdrop">
+          <img [src]="movie()!.imageUrl" [alt]="movie()!.title">
+        </div>
+        <!-- <div class="hero-overlay">
+          <div class="hero-content">
+            <h1 class="movie-title">{{ movie()!.title }}</h1>
+            <div class="movie-tagline">{{ movie()!.year }} • {{ movie()!.duration }} min</div>
+          </div>
+        </div> -->
+      </section>
+
+      <!-- Información principal -->
+      <section class="main-info">
+        
+        <div class="info-grid">
+          
+          <!-- Columna izquierda: Poster -->
+          <div class="poster-column">
+            <img [src]="movie()!.imageUrl" [alt]="movie()!.title" class="poster-image">
+            
+            <!-- Badges -->
+            <div class="badges">
+              @if (movie()!.streaming) {
+                <div class="badge streaming-badge">
+                  📺 Disponible en Streaming
+                </div>
+              }
+              <div class="badge rating-badge-large">
+                <span class="rating-number">{{ movie()!.rating }}</span>
+                <span class="rating-total">/10</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Columna derecha: Información detallada -->
+          <div class="info-column">
+            <h1 class="movie-title">{{ movie()!.title }}</h1>
+            <div class="movie-tagline">{{ movie()!.year }} • {{ movie()!.duration }} min</div>
+          
+            
+            <!-- Puntuación con estrellas -->
+            <div class="rating-section">
+              <h3>Puntuación</h3>
+              <div class="stars">
+                <!-- Directiva @for para mostrar estrellas -->
+                @for (star of getStarRating(movie()!.rating); track $index) {
+                  <span class="star">{{ star }}</span>
+                }
+                <span class="rating-value">{{ movie()!.rating }}/10</span>
+              </div>
+            </div>
+
+            <!-- Director -->
+            <div class="info-item">
+              <h3>🎬 Director</h3>
+              <p>{{ movie()!.director }}</p>
+            </div>
+
+            <!-- Géneros usando @for -->
+            <div class="info-item">
+              <h3>🎭 Géneros</h3>
+              <div class="genres-list">
+                @for (genre of movie()!.genre; track genre) {
+                  <span class="genre-badge">{{ genre }}</span>
+                }
+              </div>
+            </div>
+
+            <!-- Sinopsis -->
+            <div class="info-item">
+              <h3>📖 Sinopsis</h3>
+              <p class="synopsis">{{ movie()!.synopsis }}</p>
+            </div>
+
+            <!-- Duración y año -->
+            <div class="meta-info">
+              <div class="meta-item">
+                <span class="meta-icon">📅</span>
+                <span class="meta-label">Año:</span>
+                <span class="meta-value">{{ movie()!.year }}</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-icon">⏱️</span>
+                <span class="meta-label">Duración:</span>
+                <span class="meta-value">{{ movie()!.duration }} minutos</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sección de reparto colapsable -->
+      <section class="cast-section">
+        <div class="section-header" (click)="toggleCast()">
+          <h2>🎭 Reparto Principal</h2>
+          <button class="toggle-icon">
+            @if (showCast()) {
+              ▲
+            } @else {
+              ▼
+            }
+          </button>
+        </div>
+        
+        <!-- Directiva @if para mostrar/ocultar reparto -->
+        @if (showCast()) {
+          <div class="cast-grid">
+            <!-- Directiva @for para iterar sobre el reparto -->
+            @for (actor of movie()!.cast; track actor) {
+              <div class="cast-card">
+                <div class="actor-icon">👤</div>
+                <div class="actor-name">{{ actor }}</div>
+              </div>
+            }
+          </div>
+        }
+      </section>
+
+      <!-- Sección de premios usando @if para verificar que existen -->
+      @if (movie()!.awards && movie()!.awards!.length > 0) {
+        <section class="awards-section">
+          <div class="section-header" (click)="toggleAwards()">
+            <h2>🏆 Premios y Reconocimientos</h2>
+            <button class="toggle-icon">
+              @if (showAwards()) {
+                ▲
+              } @else {
+                ▼
+              }
+            </button>
+          </div>
+          
+          @if (showAwards()) {
+            <div class="awards-list">
+              <!-- Directiva @for para iterar sobre los premios -->
+              @for (award of movie()!.awards; track award) {
+                <div class="award-item">
+                  <span class="award-icon">🏆</span>
+                  <span class="award-text">{{ award }}</span>
+                </div>
+              }
+            </div>
+          }
+        </section>
+      }
+
+      <!-- Películas relacionadas -->
+      @if (getRelatedMovies().length > 0) {
+        <section class="related-section">
+          <h2>🎬 Películas Relacionadas</h2>
+          <div class="related-grid">
+            <!-- Directiva @for para películas relacionadas -->
+            @for (relatedMovie of getRelatedMovies(); track relatedMovie.id) {
+              <a [routerLink]="['/movies', relatedMovie.id]" class="related-card">
+                <img [src]="relatedMovie.imageUrl" [alt]="relatedMovie.title">
+                <div class="related-info">
+                  <h4>{{ relatedMovie.title }}</h4>
+                  <p>{{ relatedMovie.year }} • {{ relatedMovie.rating }} ⭐</p>
+                </div>
+              </a>
+            }
+          </div>
+        </section>
+      }
+
+    </div>
+  }
+
+  <!-- Mensaje de error si no se encuentra la película -->
+  @if (!isLoading() && !movie()) {
+    <div class="error-message">
+      <div class="error-icon">❌</div>
+      <h2>Película no encontrada</h2>
+      <p>La película que buscas no existe en nuestro catálogo</p>
+      <button class="back-btn" (click)="goBack()">
+        Volver al catálogo
+      </button>
+    </div>
+  }
+
+</div>

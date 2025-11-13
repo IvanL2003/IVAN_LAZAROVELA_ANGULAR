@@ -1,0 +1,97 @@
+<div class="home-container">
+  
+  <!-- Sección Hero con interpolación -->
+  <section class="hero">
+    <div class="hero-content">
+      <h1 class="hero-title">{{ welcomeTitle() }}</h1>
+      <p class="hero-description">{{ description() }}</p>
+      
+      <!-- Botón de acción principal -->
+      <div class="hero-actions">
+        <a routerLink="/movies" class="btn btn-primary">
+          🎬 Explorar Películas
+        </a>
+        <a routerLink="/info" class="btn btn-secondary">
+          ℹ️ Más Información
+        </a>
+      </div>
+    </div>
+
+    <!-- Decoración visual -->
+    <div class="hero-decoration">
+      <span class="decoration-icon">🎥</span>
+    </div>
+  </section>
+
+  <!-- Sección de estadísticas con @if -->
+  <section class="stats-section">
+    <div class="stats-header">
+      <h2>📊 Estadísticas del Catálogo</h2>
+      <button class="toggle-btn" (click)="toggleStats()">
+        <!-- Directiva @if para cambiar el texto del botón -->
+        @if (showStats()) {
+          Ocultar
+        } @else {
+          Mostrar
+        }
+      </button>
+    </div>
+
+    <!-- Directiva @if para mostrar/ocultar estadísticas -->
+    @if (showStats()) {
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">🎬</div>
+          <div class="stat-value">{{ stats().totalMovies }}</div>
+          <div class="stat-label">Películas</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">⭐</div>
+          <div class="stat-value">{{ stats().averageRating }}</div>
+          <div class="stat-label">Puntuación Media</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">⏱️</div>
+          <div class="stat-value">{{ stats().totalHours }}h</div>
+          <div class="stat-label">Duración Total</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">🎭</div>
+          <div class="stat-value">{{ stats().genres }}</div>
+          <div class="stat-label">Géneros</div>
+        </div>
+      </div>
+    }
+  </section>
+
+  <!-- Sección de características usando @for -->
+  <section class="features-section">
+    <h2>✨ Características Destacadas</h2>
+    
+    <div class="features-grid">
+      <!-- Directiva @for para iterar sobre las características -->
+      @for (feature of features; track feature.title) {
+        <div class="feature-card">
+          <div class="feature-icon">{{ feature.icon }}</div>
+          <h3 class="feature-title">{{ feature.title }}</h3>
+          <p class="feature-description">{{ feature.description }}</p>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- Call to Action final -->
+  <section class="cta-section">
+    <div class="cta-content">
+      <h2>¿Listo para comenzar?</h2>
+      <p>Explora nuestra colección y descubre tu próxima película favorita</p>
+      <a routerLink="/movies" class="btn btn-cta">
+        Ver Todas las Películas →
+      </a>
+    </div>
+  </section>
+
+</div>

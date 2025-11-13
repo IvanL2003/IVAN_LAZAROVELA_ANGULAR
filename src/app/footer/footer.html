@@ -1,0 +1,38 @@
+<footer class="footer">
+  <div class="footer-container">
+    <!-- Sección de información -->
+    <div class="footer-section">
+      <h3>🎬 MovieApp</h3>
+      <p>Tu aplicación favorita para descubrir películas increíbles</p>
+    </div>
+
+    <!-- Sección de enlaces rápidos -->
+    <div class="footer-section">
+      <h4>Enlaces Rápidos</h4>
+      <ul class="footer-links">
+        <li><a routerLink="/home">Inicio</a></li>
+        <li><a routerLink="/movies">Películas</a></li>
+        <li><a routerLink="/info">Información</a></li>
+      </ul>
+    </div>
+
+    <!-- Sección de redes sociales usando @for (directiva moderna) -->
+    <div class="footer-section">
+      <h4>Síguenos</h4>
+      <div class="social-links">
+        @for (link of socialLinks; track link.name) {
+          <a [href]="link.url" target="_blank" [title]="link.name">
+            {{ link.icon }} {{ link.name }}
+          </a>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Copyright usando interpolación -->
+  <div class="footer-bottom">
+    <p>
+      © {{ currentYear }} {{ developerName }} | Proyecto Angular 20 - Salesianos Zaragoza
+    </p>
+  </div>
+</footer>
